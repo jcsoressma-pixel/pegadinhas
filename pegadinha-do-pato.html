@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Olha isso aqui</title>
+    <meta name="description" content="Abre aí pra ver." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Olha isso aqui" />
+    <meta property="og:description" content="Abre aí pra ver." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Olha isso aqui" />
+    <meta name="twitter:description" content="Abre aí pra ver." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --sky-1: #7fd4e8;
+        --sky-2: #c9f0e4;
+        --pond: #1e9e9a;
+        --pond-deep: #147a7d;
+        --grass: #57b368;
+        --ink: #123a3d;
+        --ink-soft: #2c5a5e;
+        --paper: #fffdf4;
+        --sun: #ffc93c;
+        --beak: #ff8c2e;
+        --chip-bg: rgba(255, 253, 244, 0.88);
+        --page-bg: #0f4c4f;
+        --card-bg: #fffdf4;
+        --card-ink: #123a3d;
+        --accent: #ff8c2e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --sky-1: #123a52;
+          --sky-2: #175263;
+          --pond: #0f6e73;
+          --pond-deep: #0a4a52;
+          --grass: #2c6e4a;
+          --ink: #eafaf2;
+          --ink-soft: #bfe3d6;
+          --paper: #173f42;
+          --chip-bg: rgba(10, 42, 46, 0.85);
+          --page-bg: #082e33;
+          --card-bg: #123c40;
+          --card-ink: #eafaf2;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overscroll-behavior: none;
+      }
+      button { font-family: inherit; min-height: 2.25rem; cursor: pointer; }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        position: relative;
+        height: 100svh;
+        min-height: 540px;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 55%, var(--grass) 55.2%, var(--grass) 62%, var(--pond) 62.2%, var(--pond-deep) 100%);
+        touch-action: none;
+        overscroll-behavior: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .stage.cursor-stolen, .stage.cursor-stolen * { cursor: none !important; }
+      .stage.free { touch-action: pan-y; }
+      .sun {
+        position: absolute; top: 64px; right: 6%;
+        width: 74px; height: 74px; border-radius: 50%;
+        background: var(--sun);
+        box-shadow: 0 0 0 14px rgba(255, 201, 60, 0.25), 0 0 60px rgba(255, 201, 60, 0.55);
+      }
+      .cloud {
+        position: absolute; height: 34px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        animation: drift 46s linear infinite;
+      }
+      .cloud::before, .cloud::after {
+        content: ""; position: absolute; border-radius: 50%;
+        background: inherit;
+      }
+      .cloud::before { width: 44px; height: 44px; top: -22px; left: 18px; }
+      .cloud::after { width: 32px; height: 32px; top: -15px; right: 16px; }
+      .cloud.c1 { width: 130px; top: 90px; left: -140px; }
+      .cloud.c2 { width: 96px; top: 150px; left: -110px; animation-delay: -22s; opacity: 0.75; }
+      @keyframes drift { to { transform: translateX(calc(100vw + 320px)); } }
+      .ripple {
+        position: absolute; border: 2px solid rgba(255, 255, 255, 0.35);
+        border-radius: 50%; pointer-events: none;
+        animation: ripple 4.5s ease-out infinite;
+      }
+      @keyframes ripple {
+        0% { transform: scale(0.35); opacity: 0.9; }
+        100% { transform: scale(1.5); opacity: 0; }
+      }
+      .lily {
+        position: absolute; width: 64px; height: 22px; border-radius: 50%;
+        background: #2e8b57; opacity: 0.9; pointer-events: none;
+      }
+      .lily::after {
+        content: ""; position: absolute; right: 8px; top: -7px;
+        width: 14px; height: 14px; border-radius: 50% 50% 50% 4px;
+        background: #ff9ec4; transform: rotate(35deg);
+      }
+      .reeds { position: absolute; bottom: 30%; pointer-events: none; opacity: 0.95; }
+
+      .hud {
+        position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        padding: 14px 14px 0;
+        pointer-events: none;
+      }
+      .hud .spacer { flex: 1; }
+      .chip {
+        background: var(--chip-bg); color: var(--ink);
+        border: 2px solid rgba(18, 58, 61, 0.14);
+        border-radius: 999px; padding: 6px 13px;
+        font-weight: 800; font-size: 0.86rem; line-height: 1.2;
+        backdrop-filter: blur(4px);
+      }
+      .chip b { color: var(--accent); }
+      .mute-btn {
+        pointer-events: auto;
+        background: var(--chip-bg); color: var(--ink);
+        border: 2px solid rgba(18, 58, 61, 0.14);
+        border-radius: 999px; padding: 6px 14px;
+        font-weight: 800; font-size: 0.86rem;
+      }
+
+      .headline {
+        position: absolute; top: 58px; left: 0; right: 0; z-index: 20;
+        text-align: center; padding: 0 18px; pointer-events: none;
+      }
+      .headline h1 {
+        margin: 0;
+        font-family: "Baloo 2", "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: clamp(1.7rem, 6vw, 3rem);
+        line-height: 1.05;
+        color: var(--ink);
+        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.35);
+      }
+      .headline p {
+        margin: 6px auto 0; max-width: 34rem;
+        font-weight: 700; color: var(--ink-soft);
+        font-size: clamp(0.95rem, 3.4vw, 1.1rem);
+      }
+
+      .prompt-pill {
+        position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+        z-index: 25; white-space: nowrap;
+        background: var(--ink); color: #fff;
+        border-radius: 999px; padding: 10px 18px;
+        font-weight: 800; font-size: 0.95rem;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+        animation: bob 1.6s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @media (prefers-color-scheme: dark) { .prompt-pill { background: #eafaf2; color: #123a3d; } }
+      @keyframes bob { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-6px); } }
+
+      .flee-btn {
+        position: absolute; z-index: 40;
+        background: #e64545; color: #fff; border: none;
+        border-radius: 999px; padding: 10px 20px;
+        font-weight: 800; font-size: 1rem;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        transition: left 0.07s ease, top 0.07s ease;
+        animation: fleeWiggle 0.28s ease-in-out infinite alternate;
+      }
+      @keyframes fleeWiggle { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }
+      .flee-btn.caught { background: var(--grass); transition: none; }
+
+      /* ---------- Duck ---------- */
+      .duck {
+        position: absolute; z-index: 35;
+        width: 132px; height: 116px;
+        margin-left: -66px; margin-top: -58px;
+        will-change: left, top;
+      }
+      .duck-flip { width: 100%; height: 100%; transition: transform 0.15s ease; }
+      .duck.flip .duck-flip { transform: scaleX(-1); }
+      .duck-flip > svg:first-child { width: 100%; height: 100%; overflow: visible; display: block; }
+      .duck .leg { transform-origin: 50% 0%; }
+      .duck.walking .leg-a { animation: step 0.34s ease-in-out infinite alternate; }
+      .duck.walking .leg-b { animation: step 0.34s ease-in-out infinite alternate-reverse; }
+      @keyframes step { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+      .duck .body-bob { animation: bodybob 0.34s ease-in-out infinite alternate; }
+      .duck:not(.walking) .body-bob { animation-duration: 0.55s; }
+      @keyframes bodybob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+      .duck .wing { transform-origin: 78% 30%; }
+      .duck.carrying .wing { animation: flap 0.22s ease-in-out infinite alternate; }
+      @keyframes flap { from { transform: rotate(0deg); } to { transform: rotate(-26deg); } }
+      .duck .beak-top { transform-origin: 12% 88%; }
+      .duck.quacking .beak-top { animation: quackbeak 0.16s ease-in-out 3 alternate; }
+      @keyframes quackbeak { from { transform: rotate(0deg); } to { transform: rotate(-17deg); } }
+      .duck .stolen-cursor {
+        position: absolute; z-index: 36;
+        left: 0; top: 14px;
+        width: 30px; height: 30px;
+        display: none; pointer-events: none;
+        filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+        animation: dangling 0.3s ease-in-out infinite alternate;
+      }
+      .duck.carrying .stolen-cursor { display: block; }
+      @keyframes dangling { from { rotate: -9deg; } to { rotate: 11deg; } }
+
+      .speech {
+        position: absolute; z-index: 45;
+        transform: translate(-50%, -130%);
+        background: #fff; color: #123a3d;
+        border: 2.5px solid #123a3d; border-radius: 16px;
+        padding: 7px 13px; font-weight: 800; font-size: 0.98rem;
+        white-space: nowrap; pointer-events: none;
+        opacity: 0; transition: opacity 0.18s ease;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      }
+      .speech::after {
+        content: ""; position: absolute; left: 50%; bottom: -9px;
+        width: 14px; height: 14px; background: #fff;
+        border-right: 2.5px solid #123a3d; border-bottom: 2.5px solid #123a3d;
+        transform: translateX(-50%) rotate(45deg);
+      }
+      .speech.show { opacity: 1; }
+
+      .note {
+        position: absolute; z-index: 15;
+        background: #fff8d6; color: #5c4a12;
+        border-radius: 4px; padding: 10px 12px 12px;
+        font-family: "Baloo 2", sans-serif; font-weight: 700;
+        font-size: 0.95rem; line-height: 1.25; max-width: 150px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+        pointer-events: none;
+        animation: dropnote 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      .note::before {
+        content: ""; position: absolute; top: -8px; left: 50%;
+        transform: translateX(-50%) rotate(-3deg);
+        width: 46px; height: 15px;
+        background: rgba(255, 201, 60, 0.65); border-radius: 2px;
+      }
+      @keyframes dropnote { from { transform: translateY(-46px) rotate(9deg) scale(0.7); opacity: 0; } }
+
+      .footprint {
+        position: absolute; z-index: 10;
+        width: 13px; height: 17px; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 30%, rgba(255, 140, 46, 0.85) 0 34%, transparent 36%),
+                    radial-gradient(ellipse at 22% 78%, rgba(255, 140, 46, 0.85) 0 26%, transparent 28%),
+                    radial-gradient(ellipse at 78% 78%, rgba(255, 140, 46, 0.85) 0 26%, transparent 28%);
+        animation: fadefoot 2.6s ease-out forwards;
+      }
+      @keyframes fadefoot { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+
+      /* ---------- Reveal ---------- */
+      .reveal {
+        position: absolute; inset: 0; z-index: 60;
+        display: none; align-items: center; justify-content: center;
+        padding: 20px;
+        background: rgba(8, 46, 51, 0.45);
+        backdrop-filter: blur(3px);
+      }
+      .reveal.show { display: flex; }
+      .reveal-card {
+        background: var(--card-bg); color: var(--card-ink);
+        border-radius: 26px; padding: 30px 28px;
+        max-width: 430px; width: 100%; text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        animation: popin 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+      }
+      @keyframes popin { from { transform: scale(0.8) translateY(26px); opacity: 0; } }
+      .reveal-card h2 {
+        margin: 0 0 8px; font-family: "Baloo 2", sans-serif;
+        font-size: 2rem; font-weight: 800; line-height: 1.1;
+      }
+      .reveal-card p { margin: 0 0 10px; font-weight: 600; line-height: 1.5; }
+      .reveal-stats {
+        display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+        margin: 16px 0 20px;
+      }
+      .reveal-stats span {
+        background: rgba(255, 140, 46, 0.16); border-radius: 999px;
+        padding: 7px 14px; font-weight: 800; font-size: 0.9rem;
+      }
+      .again-btn {
+        background: var(--accent); color: #fff; border: none;
+        border-radius: 999px; padding: 13px 28px;
+        font-weight: 800; font-size: 1.05rem;
+        box-shadow: 0 8px 20px rgba(255, 140, 46, 0.45);
+      }
+      .again-btn:active { transform: scale(0.97); }
+      @media (max-width: 640px) {
+        .hud { gap: 6px; padding: 10px 10px 0; }
+        .chip, .mute-btn { font-size: 0.76rem; padding: 5px 10px; }
+        .headline { top: 104px; }
+        .sun { top: 118px; width: 54px; height: 54px; }
+        .prompt-pill { font-size: 0.88rem; padding: 9px 15px; max-width: 92vw; white-space: normal; text-align: center; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cloud, .ripple, .prompt-pill, .flee-btn { animation: none; }
+        .flee-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="stage" id="stage" aria-label="Lagoa do pato pegadinha">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="cloud c1" aria-hidden="true"></div>
+      <div class="cloud c2" aria-hidden="true"></div>
+      <div class="lily" style="left: 8%; bottom: 14%;" aria-hidden="true"></div>
+      <div class="lily" style="right: 12%; bottom: 26%; transform: scale(0.75);" aria-hidden="true"></div>
+      <div class="lily" style="left: 42%; bottom: 6%; transform: scale(0.6);" aria-hidden="true"></div>
+      <svg class="reeds" style="left: 2%;" width="70" height="120" viewBox="0 0 70 120" aria-hidden="true">
+        <path d="M14 120 C12 80 10 44 16 8" stroke="#2c6e4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M34 120 C34 84 36 50 30 18" stroke="#357a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M54 120 C56 86 58 56 52 26" stroke="#2c6e4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="16" cy="14" rx="6" ry="15" fill="#8a5a2b"/>
+        <ellipse cx="52" cy="32" rx="6" ry="14" fill="#8a5a2b"/>
+      </svg>
+      <svg class="reeds" style="right: 2%;" width="70" height="110" viewBox="0 0 70 120" aria-hidden="true">
+        <path d="M16 120 C14 82 12 48 18 12" stroke="#357a52" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M38 120 C38 86 40 54 34 22" stroke="#2c6e4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="18" cy="18" rx="6" ry="15" fill="#8a5a2b"/>
+      </svg>
+
+      <div class="hud">
+        <span class="chip">Cursor roubado: <b id="statSteals">0×</b></span>
+        <span class="chip">Tentativas de sair: <b id="statTries">0</b></span>
+        <span class="chip">Tempo de pato: <b id="statTime">0s</b></span>
+        <span class="spacer"></span>
+        <button class="mute-btn" id="muteBtn" type="button" aria-pressed="false">Som: ligado</button>
+      </div>
+
+      <div class="headline">
+        <h1 id="headline">Um pato apareceu na sua tela</h1>
+        <p id="subline">Ele só quer uma coisinha sua… o cursor. Boa sorte tentando sair daqui kkkk</p>
+      </div>
+
+      <button class="flee-btn" id="fleeBtn" type="button">Fechar ✕</button>
+
+      <div class="speech" id="speech" aria-live="polite"></div>
+
+      <div class="duck" id="duck" role="img" aria-label="Pato branco de bico laranja">
+        <div class="duck-flip">
+          <svg viewBox="0 0 132 116" aria-hidden="true">
+            <g class="body-bob">
+              <!-- tail -->
+              <path d="M96 52 L124 34 L116 58 L126 52 L104 70 Z" fill="#ffffff" stroke="#123a3d" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- body -->
+              <ellipse cx="70" cy="66" rx="42" ry="30" fill="#ffffff" stroke="#123a3d" stroke-width="3.5"/>
+              <!-- wing -->
+              <path class="wing" d="M52 52 Q88 44 96 66 Q84 88 54 80 Q42 66 52 52 Z" fill="#eef6f2" stroke="#123a3d" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- neck + head -->
+              <path d="M38 62 Q26 44 30 28" stroke="#ffffff" stroke-width="21" fill="none" stroke-linecap="round"/>
+              <path d="M38 62 Q26 44 30 28" stroke="#123a3d" stroke-width="26" fill="none" stroke-linecap="round" opacity="0"/>
+              <circle cx="31" cy="25" r="17" fill="#ffffff" stroke="#123a3d" stroke-width="3.5"/>
+              <!-- beak -->
+              <path class="beak-top" d="M17 20 Q0 20 -4 27 Q6 31 17 29 Z" fill="#ff8c2e" stroke="#123a3d" stroke-width="3" stroke-linejoin="round" transform="translate(4,0)"/>
+              <path d="M17 29 Q6 31 2 33 Q10 38 19 34 Z" fill="#f57c1a" stroke="#123a3d" stroke-width="3" stroke-linejoin="round" transform="translate(4,0)"/>
+              <!-- eye -->
+              <circle cx="27" cy="21" r="3.4" fill="#123a3d"/>
+              <circle cx="28.2" cy="19.8" r="1.2" fill="#fff"/>
+              <!-- cheek -->
+              <circle cx="36" cy="31" r="4.5" fill="#ffb3c8" opacity="0.85"/>
+            </g>
+            <!-- legs -->
+            <g class="leg leg-a">
+              <path d="M56 92 L56 106" stroke="#ff8c2e" stroke-width="5" stroke-linecap="round"/>
+              <path d="M46 110 L66 110 L56 104 Z" fill="#ff8c2e" stroke="#123a3d" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+            <g class="leg leg-b">
+              <path d="M80 92 L80 106" stroke="#ff8c2e" stroke-width="5" stroke-linecap="round"/>
+              <path d="M70 110 L90 110 L80 104 Z" fill="#ff8c2e" stroke="#123a3d" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          <svg class="stolen-cursor" id="stolenCursor" viewBox="0 0 30 30" aria-hidden="true">
+            <path d="M6 3 L24 15 L15.5 17 L19 26 L15 27.5 L11.5 19 L6.5 24 Z" fill="#ffffff" stroke="#123a3d" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="prompt-pill" id="promptPill">Toque em qualquer lugar…</div>
+
+      <div class="reveal" id="reveal" role="dialog" aria-modal="false" aria-labelledby="revealTitle">
+        <div class="reveal-card">
+          <h2 id="revealTitle">Caiu na pegadinha! kkkk</h2>
+          <p>O pato desistiu e devolveu seu cursor. Foi o <b>Júlio</b> que mandou ele atrás de você.</p>
+          <p>Relaxa: não instalou nada, não estragou nada. É só uma página de pegadinha.</p>
+          <div class="reveal-stats">
+            <span id="finalSteals">Cursor roubado 0×</span>
+            <span id="finalTries">0 tentativas de sair</span>
+            <span id="finalTime">0s de pato</span>
+          </div>
+          <button class="again-btn" id="againBtn" type="button">Soltar o pato de novo</button>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var stage = document.getElementById("stage");
+        var duck = document.getElementById("duck");
+        var speech = document.getElementById("speech");
+        var fleeBtn = document.getElementById("fleeBtn");
+        var headline = document.getElementById("headline");
+        var subline = document.getElementById("subline");
+        var promptPill = document.getElementById("promptPill");
+        var reveal = document.getElementById("reveal");
+        var muteBtn = document.getElementById("muteBtn");
+        var statSteals = document.getElementById("statSteals");
+        var statTries = document.getElementById("statTries");
+        var statTime = document.getElementById("statTime");
+
+        var W = 0, H = 0;
+        function measure() {
+          var r = stage.getBoundingClientRect();
+          W = r.width; H = r.height;
+        }
+        measure();
+        window.addEventListener("resize", function () { measure(); if (!surrendered) { fleeBtn.style.right = "auto"; placeFleeBtn(); } });
+
+        var pos = { x: 0, y: 0 };
+        var pointer = { x: -999, y: -999, active: false, lastMove: 0 };
+        var wander = { x: 0, y: 0, until: 0 };
+        var state = "idle"; // idle | chase | carry | surrendered
+        var carryUntil = 0, cooldownUntil = 0, carryTarget = { x: 0, y: 0 };
+        var steals = 0, tries = 0, duckTaps = 0;
+        var startedAt = 0, elapsed = 0, surrendered = false;
+        var muted = false;
+        var lastFoot = 0, lastNote = 0, noteCount = 0;
+        var milestone = 0;
+        var lastFleeAt = 0;
+        var speechTimer = 0;
+
+        pos.x = W * 0.5; pos.y = H * 0.72;
+        wander.x = pos.x; wander.y = pos.y;
+
+        var taunts = [
+          "quack.", "meu agora!", "corre, corre!", "sem reembolso kkkk",
+          "o cursor é meu", "tenta pegar!", "quack quack!", "devagar demais…"
+        ];
+        var fleeTaunts = [
+          "opa, quase!", "esse botão é meu também", "nem pensar kkkk",
+          "tenta de novo", "fugiu!", "quack de deboche"
+        ];
+        var notes = [
+          "quack.", "o cursor é meu agora", "sem reembolso",
+          "ass: o pato", "você foi patolado", "devolve? nunca ouvi falar",
+          "reclamações: com o Júlio"
+        ];
+        var headlines = [
+          ["Ele roubou seu cursor!", "Saiu correndo com ele no bico kkkk"],
+          ["Roubou de novo!", "Esse pato não tem limites."],
+          ["De novo, sério?", "Ele tá colecionando seu cursor."],
+          ["O pato venceu outra vez", "Talvez negociar seja uma opção…"]
+        ];
+
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+        function now() { return performance.now(); }
+
+        function say(text, ms) {
+          speech.textContent = text;
+          speech.classList.add("show");
+          clearTimeout(speechTimer);
+          speechTimer = setTimeout(function () { speech.classList.remove("show"); }, ms || 1900);
+        }
+
+        /* ---- quack synth ---- */
+        var audioCtx = null;
+        function quack(pitch) {
+          if (muted) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var t = audioCtx.currentTime;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            var filter = audioCtx.createBiquadFilter();
+            osc.type = "sawtooth";
+            var base = pitch || rand(340, 430);
+            osc.frequency.setValueAtTime(base, t);
+            osc.frequency.exponentialRampToValueAtTime(base * 0.42, t + 0.16);
+            filter.type = "bandpass";
+            filter.frequency.setValueAtTime(1100, t);
+            filter.frequency.exponentialRampToValueAtTime(650, t + 0.16);
+            filter.Q.value = 2.2;
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+            osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t); osc.stop(t + 0.22);
+          } catch (e) { /* sem som, sem problema */ }
+          duck.classList.remove("quacking");
+          void duck.offsetWidth;
+          duck.classList.add("quacking");
+        }
+
+        muteBtn.addEventListener("click", function () {
+          muted = !muted;
+          muteBtn.textContent = muted ? "Som: desligado" : "Som: ligado";
+          muteBtn.setAttribute("aria-pressed", String(muted));
+          if (!muted) quack(420);
+        });
+
+        function placeFleeBtn() {
+          var bw = fleeBtn.offsetWidth, bh = fleeBtn.offsetHeight;
+          var minY = Math.max(170, H * 0.36);
+          var cur = fleeBtn.getBoundingClientRect();
+          var sr = stage.getBoundingClientRect();
+          var cx = cur.left - sr.left, cy = cur.top - sr.top;
+          var x = cx, y = cy, best = -1;
+          for (var i = 0; i < 8; i++) {
+            var tx = rand(14, Math.max(15, W - bw - 14));
+            var ty = rand(minY, Math.max(minY + 1, H - bh - 90));
+            var score = Math.hypot(tx - cx, ty - cy) +
+              (pointer.active ? Math.hypot(tx + bw / 2 - pointer.x, ty + bh / 2 - pointer.y) : 0);
+            if (score > best) { best = score; x = tx; y = ty; }
+          }
+          fleeBtn.style.left = x + "px";
+          fleeBtn.style.top = y + "px";
+        }
+        function placeFleeInitial() {
+          fleeBtn.style.left = "auto";
+          fleeBtn.style.right = "16px";
+          fleeBtn.style.top = (W < 640 ? Math.max(250, H * 0.34) : 150) + "px";
+        }
+        placeFleeInitial();
+
+        function flee() {
+          if (surrendered) return;
+          if (now() - lastFleeAt < 140) return;
+          lastFleeAt = now();
+          tries++;
+          statTries.textContent = String(tries);
+          fleeBtn.style.right = "auto";
+          placeFleeBtn();
+          say(pick(fleeTaunts), 1500);
+          if (tries % 3 === 0) quack(500);
+          if (tries >= 35) surrender("O botão cansou de fugir de você kkkk");
+        }
+        fleeBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); flee(); });
+        fleeBtn.addEventListener("pointerenter", flee);
+        setInterval(function () {
+          if (surrendered || document.hidden) return;
+          fleeBtn.style.right = "auto";
+          placeFleeBtn();
+        }, 620);
+        fleeBtn.addEventListener("click", function (e) {
+          if (surrendered) { reveal.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+          e.preventDefault();
+          flee();
+        });
+
+        function spawnNote() {
+          if (noteCount >= 6) {
+            var old = stage.querySelector(".note");
+            if (old) old.remove(); else noteCount = 0;
+          }
+          var el = document.createElement("div");
+          el.className = "note";
+          el.textContent = notes[noteCount % notes.length];
+          el.style.left = rand(4, 78) + "%";
+          el.style.top = rand(34, 74) + "%";
+          el.style.transform = "rotate(" + rand(-9, 9).toFixed(1) + "deg)";
+          stage.appendChild(el);
+          noteCount++;
+        }
+
+        function spawnFootprint(angle) {
+          var el = document.createElement("div");
+          el.className = "footprint";
+          el.style.left = (pos.x + rand(-16, 16)) + "px";
+          el.style.top = (pos.y + 42 + rand(-4, 6)) + "px";
+          el.style.transform = "rotate(" + (angle * 57.3 + 90) + "deg)";
+          stage.appendChild(el);
+          setTimeout(function () { el.remove(); }, 2700);
+        }
+
+        function spawnRipple() {
+          var el = document.createElement("div");
+          el.className = "ripple";
+          var s = rand(46, 90);
+          el.style.width = s + "px"; el.style.height = (s * 0.4) + "px";
+          el.style.left = rand(3, 88) + "%";
+          el.style.top = rand(66, 92) + "%";
+          stage.appendChild(el);
+          setTimeout(function () { el.remove(); }, 4600);
+        }
+        setInterval(spawnRipple, 1500);
+        spawnRipple();
+
+        function steal() {
+          steals++;
+          statSteals.textContent = steals + "×";
+          state = "carry";
+          carryUntil = now() + 1800;
+          var corners = [
+            { x: W * 0.2, y: H * 0.46 }, { x: W * 0.8, y: H * 0.46 },
+            { x: W * 0.2, y: H * 0.78 }, { x: W * 0.8, y: H * 0.78 }
+          ];
+          corners.sort(function (a, b) {
+            var da = Math.hypot(a.x - pos.x, a.y - pos.y);
+            var db = Math.hypot(b.x - pos.x, b.y - pos.y);
+            return db - da;
+          });
+          carryTarget = corners[0];
+          duck.classList.add("carrying");
+          stage.classList.add("cursor-stolen");
+          var h = headlines[Math.min(steals - 1, headlines.length - 1)];
+          headline.textContent = h[0];
+          subline.textContent = h[1];
+          say(pick(taunts), 2200);
+          quack(520);
+          setTimeout(function () { quack(460); }, 240);
+        }
+
+        function dropCursor() {
+          state = "chase";
+          cooldownUntil = now() + 3000;
+          duck.classList.remove("carrying");
+          stage.classList.remove("cursor-stolen");
+          headline.textContent = "Ele devolveu… por enquanto";
+          subline.textContent = "Não relaxa não, ele já tá de olho de novo kkkk";
+          say("toma, já cansei", 1700);
+        }
+
+        function surrender(reason) {
+          if (surrendered) return;
+          surrendered = true;
+          state = "surrendered";
+          duck.classList.remove("carrying", "walking");
+          stage.classList.remove("cursor-stolen");
+          stage.classList.add("free");
+          if (navigator.keyboard && navigator.keyboard.unlock) {
+            try { navigator.keyboard.unlock(); } catch (e) {}
+          }
+          if (document.fullscreenElement && document.exitFullscreen) {
+            try { document.exitFullscreen(); } catch (e) {}
+          }
+          fleeBtn.classList.add("caught");
+          fleeBtn.textContent = "Fechar ✓ (agora vai)";
+          promptPill.style.display = "none";
+          headline.textContent = "O pato se rendeu";
+          subline.textContent = reason || "Ele cansou de correr atrás de você.";
+          say("tá bom, você venceu…", 2600);
+          quack(300);
+          document.getElementById("finalSteals").textContent =
+            "Cursor roubado " + steals + (steals === 1 ? " vez" : " vezes");
+          document.getElementById("finalTries").textContent =
+            tries + (tries === 1 ? " tentativa de sair" : " tentativas de sair");
+          document.getElementById("finalTime").textContent = Math.round(elapsed) + "s de pato";
+          setTimeout(function () { reveal.classList.add("show"); }, 900);
+        }
+
+        function reset() {
+          surrendered = false;
+          steals = 0; tries = 0; duckTaps = 0; noteCount = 0; milestone = 0;
+          elapsed = 0; startedAt = 0;
+          state = "idle";
+          statSteals.textContent = "0×";
+          statTries.textContent = "0";
+          statTime.textContent = "0s";
+          reveal.classList.remove("show");
+          stage.classList.remove("free");
+          fleeBtn.classList.remove("caught");
+          fleeBtn.textContent = "Fechar ✕";
+          placeFleeInitial();
+          promptPill.style.display = "";
+          headline.textContent = "Um pato apareceu na sua tela";
+          subline.textContent = "Ele só quer uma coisinha sua… o cursor. Boa sorte tentando sair daqui kkkk";
+          var notesEls = stage.querySelectorAll(".note");
+          for (var i = 0; i < notesEls.length; i++) notesEls[i].remove();
+          pos.x = W * 0.5; pos.y = H * 0.72;
+          goFullscreen();
+          say("voltei! quack!", 1800);
+          quack(480);
+          stage.scrollIntoView({ behavior: "smooth" });
+        }
+        document.getElementById("againBtn").addEventListener("click", reset);
+
+        function stagePoint(e) {
+          var r = stage.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+
+        stage.addEventListener("pointermove", function (e) {
+          var p = stagePoint(e);
+          pointer.x = p.x; pointer.y = p.y;
+          pointer.active = true; pointer.lastMove = now();
+          if (!startedAt && !surrendered) startedAt = now();
+          if (state === "idle") state = "chase";
+          if (!surrendered) {
+            var br = fleeBtn.getBoundingClientRect();
+            var sr = stage.getBoundingClientRect();
+            var bx = br.left - sr.left + br.width / 2;
+            var by = br.top - sr.top + br.height / 2;
+            if (Math.hypot(p.x - bx, p.y - by) < 175) flee();
+          }
+        });
+
+        stage.addEventListener("pointerdown", function (e) {
+          var p = stagePoint(e);
+          pointer.x = p.x; pointer.y = p.y;
+          pointer.active = true; pointer.lastMove = now();
+          if (!startedAt && !surrendered) startedAt = now();
+          if (state === "idle") state = "chase";
+          promptPill.style.display = "none";
+          goFullscreen();
+          if (!surrendered) {
+            var br2 = fleeBtn.getBoundingClientRect();
+            var sr2 = stage.getBoundingClientRect();
+            if (Math.hypot(p.x - (br2.left - sr2.left + br2.width / 2), p.y - (br2.top - sr2.top + br2.height / 2)) < 185) flee();
+          }
+          var distDuck = Math.hypot(p.x - pos.x, p.y - pos.y);
+          if (distDuck < 78 && !surrendered) {
+            duckTaps++;
+            quack(rand(380, 560));
+            say(duckTaps >= 15 ? "para! tô quase desistindo" : pick(["quack!", "ei! sem cutucar", "quack quack!"]), 1400);
+            if (duckTaps >= 20) surrender("Você cutucou o pato até ele se render kkkk");
+          }
+        });
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && startedAt && !surrendered) {
+            surrender("Esc! Você achou a saída secreta.");
+          }
+        });
+
+        /* ---- tela cheia: entra no primeiro toque e volta a cada toque ---- */
+        function goFullscreen() {
+          if (surrendered || document.fullscreenElement || document.webkitFullscreenElement) return;
+          var el = document.documentElement;
+          try {
+            var req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (!req) return;
+            var r = req.call(el, { navigationUI: "hide" });
+            if (r && r.catch) r.catch(function () {
+              try { var r2 = req.call(el); if (r2 && r2.catch) r2.catch(function () {}); } catch (e) {}
+            });
+          } catch (e) {
+            try { var r3 = req.call(el); if (r3 && r3.catch) r3.catch(function () {}); } catch (e2) {}
+          }
+          try {
+            if (screen.orientation && screen.orientation.lock) {
+              var lk = screen.orientation.lock("portrait");
+              if (lk && lk.catch) lk.catch(function () {});
+            }
+          } catch (e) {}
+        }
+        ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
+          document.addEventListener(ev, function (e) {
+            if (e.key === "Escape") return;
+            goFullscreen();
+          }, true);
+        });
+
+        /* ---- armadilha do botão voltar ---- */
+        var backTaunts = [
+          "voltar? nem pensar kkkk", "esse botão também é meu",
+          "tá preso comigo agora", "quack. tenta outra coisa",
+          "sair daqui? só se eu deixar"
+        ];
+        function trapBack() {
+          try { history.pushState({ pato: true }, ""); } catch (e) {}
+        }
+        trapBack();
+        window.addEventListener("popstate", function () {
+          if (surrendered) return;
+          trapBack();
+          if (!startedAt) startedAt = now();
+          tries++;
+          statTries.textContent = String(tries);
+          say(pick(backTaunts), 1900);
+          quack(520);
+          if (tries >= 35) surrender("Você apertou voltar até o pato cansar kkkk");
+        });
+        window.addEventListener("beforeunload", function (e) {
+          if (!surrendered) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+        document.addEventListener("fullscreenchange", function () {
+          if (document.fullscreenElement) {
+            if (navigator.keyboard && navigator.keyboard.lock) {
+              try {
+                var lk = navigator.keyboard.lock(["Escape"]);
+                if (lk && lk.catch) lk.catch(function () {});
+              } catch (e) {}
+            }
+          } else if (startedAt && !surrendered) {
+            tries++;
+            statTries.textContent = String(tries);
+            say("saiu da tela cheia? toca aí que eu volto kkkk", 2200);
+            quack(520);
+          }
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && startedAt && !surrendered) {
+            say("tentou fechar a aba, né? eu vi kkkk", 2200);
+            quack(500);
+          }
+        });
+        stage.addEventListener("contextmenu", function (e) {
+          if (!surrendered) e.preventDefault();
+        });
+
+        var last = now();
+        function frame() {
+          requestAnimationFrame(frame);
+          try { frameBody(); } catch (e) { /* um erro num frame nao congela o pato */ }
+        }
+        function frameBody() {
+          var t = now();
+          var dt = Math.min(0.05, (t - last) / 1000);
+          last = t;
+
+          if (startedAt && !surrendered) {
+            elapsed = (t - startedAt) / 1000;
+            statTime.textContent = Math.floor(elapsed) + "s";
+            if (elapsed >= 180) surrender("3 minutos de perseguição e ele finalmente cansou.");
+            else if (elapsed >= 150 && milestone < 3) { milestone = 3; say("tô cansando… mas não desisto kkkk", 2400); quack(380); }
+            else if (elapsed >= 120 && milestone < 2) { milestone = 2; say("2 minutos comigo, hein? quack!", 2400); quack(460); }
+            else if (elapsed >= 60 && milestone < 1) { milestone = 1; say("já faz 1 minuto e nada de sair kkkk", 2400); quack(500); }
+          }
+
+          var target = null, speed = 0;
+          if (!surrendered) {
+            if (state === "carry") {
+              target = carryTarget; speed = 480;
+              if (t >= carryUntil) dropCursor();
+            } else if (state === "chase" && pointer.active && t - pointer.lastMove < 1600) {
+              if (t < cooldownUntil) {
+                target = { x: pointer.x + Math.cos(t / 260) * 95, y: pointer.y + Math.sin(t / 260) * 58 };
+                speed = 320;
+              } else {
+                target = pointer; speed = 345;
+              }
+              var dPointer = Math.hypot(pointer.x - (pos.x - 34), pointer.y - (pos.y - 34));
+              if (dPointer < 58 && t >= cooldownUntil && startedAt) steal();
+            } else {
+              if (t >= wander.until) {
+                wander.x = rand(W * 0.15, W * 0.85);
+                wander.y = rand(H * 0.42, H * 0.86);
+                wander.until = t + rand(1600, 3000);
+              }
+              target = wander; speed = 175;
+            }
+          }
+
+          if (target && !surrendered) {
+            var dx = target.x - pos.x, dy = target.y - pos.y;
+            var dist = Math.hypot(dx, dy);
+            var arrive = state === "chase" ? 26 : 8;
+            if (dist > arrive) {
+              var step = Math.min(dist - arrive + 4, speed * dt);
+              pos.x += (dx / dist) * step;
+              pos.y += (dy / dist) * step;
+              duck.classList.add("walking");
+              if (Math.abs(dx) > 6) duck.classList.toggle("flip", dx > 0);
+              if (t - lastFoot > 330) {
+                lastFoot = t;
+                spawnFootprint(Math.atan2(dy, dx));
+              }
+            } else if (state === "carry") {
+              carryTarget = { x: rand(W * 0.18, W * 0.82), y: rand(H * 0.46, H * 0.8) };
+              duck.classList.add("walking");
+            } else if (target === wander) {
+              wander.until = 0;
+              duck.classList.remove("walking");
+            } else {
+              duck.classList.remove("walking");
+            }
+          } else {
+            duck.classList.remove("walking");
+          }
+
+          pos.x = clamp(pos.x, 56, Math.max(57, W - 56));
+          pos.y = clamp(pos.y, H * 0.3, Math.max(H * 0.31, H - 64));
+          duck.style.left = pos.x + "px";
+          duck.style.top = pos.y + "px";
+          speech.style.left = pos.x + "px";
+          speech.style.top = (pos.y - 52) + "px";
+
+          if (startedAt && !surrendered && t - lastNote > 7500) {
+            lastNote = t;
+            spawnNote();
+          }
+
+        }
+        requestAnimationFrame(frame);
+
+        setTimeout(function () { say("quack. cadê seu cursor?", 2400); }, 700);
+      })();
+    </script>
+  </body>
+</html>
